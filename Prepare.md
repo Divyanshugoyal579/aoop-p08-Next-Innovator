@@ -314,5 +314,3 @@ Add any further resources actually used by the team. Cite AI assistance in accor
 **Prepared for:** Next Innovator — Team `aoop-p08-Next-Innovator`  
 **Project:** P08 — Bus Reservation Management System  
 **Repository:** https://github.com/Divyanshugoyal579/aoop-p08-Next-Innovator
-
-**Presentation note:** Describe only features that are implemented and demonstrated. Clearly identify proposed enhancements as future scope.
