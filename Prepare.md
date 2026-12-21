@@ -20,7 +20,7 @@ A bus operator needs to coordinate route and trip information with seat availabi
 
 - **Double booking:** Two clerks or passengers may attempt to reserve the same seat at nearly the same time.
 - **Unclear seat availability:** Passengers and clerks need a reliable view of free and booked seats for each trip.
-- **Manual reservation tracking:** Passenger details and booking history can be difficult to manage consistently.
+- **Manual reservation tracking:** Passengers details and booking history can be difficult to manage consistently.
 - **Inconsistent cancellations and refunds:** Refund amounts must follow a clear rule based on the time remaining before departure.
 - **Data loss after restart:** In-memory reservations alone are not sufficient; project data must be saved to files and loaded again when the application restarts.
 - **Invalid input and failures:** Incorrect trip, seat, passenger, or cancellation details should be handled safely rather than crashing the program.
