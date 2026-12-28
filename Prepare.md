@@ -4,8 +4,7 @@
 **Project title:** Bus Reservation Management System  
 **Project number:** P08  
 **Team name:** Next Innovator  
-**Team ID:** aoop-p08-Next-Innovator  
-**Language requirement:** Java 17 or later  
+**Team ID:** aoop-p08-Next-Innovator   
 **Submission target:** `main` branch, source under `src/`, release tag `v1.0`
 
 ## 1. Project Overview
