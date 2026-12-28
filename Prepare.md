@@ -1,4 +1,4 @@
-# Bus Reservation Management System\n\n### Project P08 | Next Innovator
+# Bus Reservation Management System  Project P08 | Next Innovator
 
 **Team / Repository:** [aoop-p08-Next-Innovator](https://github.com/Divyanshugoyal579/aoop-p08-Next-Innovator)  
 **Project title:** Bus Reservation Management System  
