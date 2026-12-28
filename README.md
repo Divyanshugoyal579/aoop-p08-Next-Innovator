@@ -1,4 +1,10 @@
+<<<<<<< HEAD:Prepare.md
 # Bus Reservation Management System  Project P08 | Next Innovator
+=======
+# Bus Reservation Management System
+
+### Project P08 | Next Innovator
+>>>>>>> eb871fc (Delete Prepare.md and update README.md):README.md
 
 **Team / Repository:** [aoop-p08-Next-Innovator](https://github.com/Divyanshugoyal579/aoop-p08-Next-Innovator)  
 **Project title:** Bus Reservation Management System  
@@ -9,7 +15,7 @@
 
 ## 1. Project Overview
 
-The Bus Reservation Management System is a Java-based, menu-driven console application for a bus operator. It manages buses, routes, stops, trips, seats, passengers, reservations, cancellations, and refunds.
+The Bus Reservation Management System is a Java-based, GUI-based (JavaFX) desktop application for a bus operator. It manages buses, routes, stops, trips, seats, passengers, reservations, cancellations, and refunds.
 
 Passengers should be able to view trips and seat availability, reserve one or more seats, review their booking history, and cancel a reservation. The refund depends on how many hours remain before the trip departs. The system must prevent the same seat on the same trip from being booked more than once, including when two booking attempts occur concurrently.
 
@@ -51,7 +57,7 @@ A bus operator runs several routes. Each route contains stops and has daily trip
 - Never allow the same seat on the same trip to be booked twice.
 - Display a passenger's booking history.
 - Save application data to files and load it on restart.
-- Provide at least a menu-driven console interface.
+- Provide a graphical user interface (GUI) for all operations (see Section 7.1).
 - Handle invalid input without crashing the application.
 
 ### 4.2 Optional / bonus requirements
@@ -59,7 +65,6 @@ A bus operator runs several routes. Each route contains stops and has daily trip
 - Support sleeper and seater seats with different fares.
 - Allow booking between intermediate stops.
 - Simulate two clerks booking at the same time using threads and demonstrate that synchronization prevents double booking.
-- A graphical user interface may be added as a bonus.
 
 ## 5. Pain-Point-to-Solution Mapping
 
@@ -96,7 +101,7 @@ The following classes are suggested by the project brief. They are a starting po
 - **Polymorphism:** Use overridden methods or interface implementations where different seat types or refund policies need different behaviour.
 - **Abstract class:** Use at least one abstract class where common state or behaviour is shared by related types.
 - **Interface:** Define at least one interface for a capability or contract that can have multiple implementations.
-- **Custom exceptions:** Use application-specific exceptions for expected invalid operations and handle them at the menu/controller boundary.
+- **Custom exceptions:** Use application-specific exceptions for expected invalid operations and handle them at the GUI controller boundary and show them to the user as dialogs or inline messages (see Section 7.1.6).
 
 These are design requirements from the project brief. The exact class names and hierarchy should match the team's final UML and source code.
 
@@ -113,13 +118,69 @@ The project brief specifies standard Java only unless the instructor permits an 
 | Custom exceptions | Report invalid input and business-rule violations safely |
 | File I/O | Persist data and restore it after application restart |
 | Packages | Organise classes by responsibility |
-| Menu-driven console | Minimum user interface |
+| JavaFX GUI (FXML views, controllers, CSS) | Graphical user interface (see Section 7.1) |
 
 ### 7.1 Frontend
 
-**Required interface:** Menu-driven Java console application.  
-**GUI:** Optional bonus feature.  
-**Framework:** No frontend framework is specified; the brief requires standard Java unless the instructor allows a library.
+**Required interface:** Graphical user interface (GUI) desktop application written in Java.  
+**GUI technology:** JavaFX (OpenJFX) with Java 17+. Screens are built as FXML views (or equivalent Java code) with controller classes, and styled with CSS.  
+**Library note:** From Java 11 onward JavaFX is not bundled with the standard JDK; it is added as an OpenJFX dependency. The brief requires standard Java unless the instructor allows a library, so the team must confirm that JavaFX is permitted. If it is not, Java Swing (part of the JDK) is the fallback, with the same screens and behaviour described below.  
+**Implementation status:** At the time of writing, the repository contains documentation only and no Java source code. The GUI described in this section is the planned design, not a completed implementation. Update this section to match the code once it is written.
+
+#### 7.1.1 How the GUI communicates with the Java backend
+
+- The application is a single desktop program running in one JVM. There is no network layer, REST API, separate server, or database; the GUI calls the Java backend directly.
+- Each screen has a controller class. The controller reads values from the form controls and calls the application / booking controller (Section 10), which invokes the domain classes: buses, routes, stops, trips, seats, passengers, bookings, and the refund policy.
+- The backend returns domain objects (for example a trip's seat status or a passenger's bookings) or throws a custom exception. The GUI controller turns these into table rows, seat colours, dialogs, or inline messages.
+- Operations that may take time, such as loading or saving files, run in a background `javafx.concurrent.Task` so the window stays responsive. Results are applied to the screen on the JavaFX Application Thread.
+- The synchronized check-and-reserve operation in Section 8 remains the only authority for preventing double booking. The GUI may grey out booked seats, but a booking request is always validated again in the backend, and the seat view is refreshed if the request is rejected.
+- Saving and loading go through the backend's file persistence (Section 7.4). The GUI does not store data itself.
+
+#### 7.1.2 Screens and components
+
+| Screen | Purpose | Main GUI components |
+|---|---|---|
+| Login / Registration | Register passenger details and identify the user who is operating the system. How credentials are stored and checked is a team decision to be documented. | Text fields, password field, Login and Register buttons, inline validation messages |
+| Dashboard | Landing screen after login; gives access to every module and a short summary of the stored data. | Navigation menu, summary labels or cards (buses, routes, trips, bookings), Logout button |
+| Bus Management | Add, edit, view, and remove buses and their seat configuration. | Table of buses, add/edit form, seat-type selection if sleeper and seater seats are implemented |
+| Route and Stop Management | Create routes and maintain each route's ordered list of stops. | Route table, ordered stop list, add / remove / reorder stop buttons |
+| Trip Scheduling | Schedule a trip by choosing a route, a bus, and a departure date and time. | Route and bus combo boxes, date picker, time input, trip table |
+| Seat Selection and Availability | Show a trip's seat layout, free and booked seats, and let the user pick one or more seats. | Trip selector, seat grid of toggle buttons (free / booked / selected), colour legend, selected-seats summary, Book button |
+| Passenger Management | Add, view, edit, and search passenger details. | Passenger table, search field, add/edit form |
+| Booking Management | Create bookings with passenger details and review existing bookings and their status. | Booking table, passenger and seat summary, status column |
+| Booking History | Show all bookings of a selected passenger. | Passenger search or selector, booking history table |
+| Cancellation and Refund Management | Cancel a booking and show the refund calculated by the configured refund policy. | Booking selector, hours-before-departure display, refund amount display, confirmation dialog |
+
+#### 7.1.3 Navigation
+
+- The first screen is Login / Registration. After a successful login the application opens a main window with the Dashboard.
+- The main window keeps a persistent navigation area (side or top menu) with one entry for each screen in Section 7.1.2. The selected screen is shown in the centre of the window, so the user can move between screens without closing any window.
+- Actions that need a decision, such as confirming a cancellation, open a modal dialog and return to the same screen afterwards.
+- Logout returns the user to the Login screen. Closing the window triggers the backend save so that data is persisted (Section 7.4).
+
+#### 7.1.4 User interactions
+
+- Forms use text fields, combo boxes, and a date picker so that the user selects values wherever possible instead of typing them.
+- Tables allow the user to select a row to view, edit, or act on it.
+- On the seat screen, clicking a free seat selects or deselects it; booked seats cannot be selected. The Book button stays disabled until at least one seat is selected and the passenger details are filled in.
+- A cancellation shows the remaining time before departure and the refund amount before the user confirms.
+- A status line or dialog reports the result of every action (success or failure).
+
+#### 7.1.5 Input validation
+
+Validation happens at two levels:
+
+1. **GUI level:** The GUI checks required fields, numeric and date formats, and that at least one seat is selected, and shows an inline message next to the field concerned. This gives immediate feedback but is not trusted as the final check. The exact format rules (for example for contact details) are to be agreed by the team.
+2. **Backend level:** The backend validates every request again and throws the application's custom exceptions (Section 6.1) for invalid input and business-rule violations, including an unavailable seat and a missing trip or booking.
+
+#### 7.1.6 Error handling
+
+- GUI controllers catch the custom exceptions at the controller boundary and convert them into user-friendly messages; stack traces are never shown to the user.
+- Invalid input: show an inline message next to the field and keep the user's other entries.
+- Seat already booked: show a warning dialog, reload the seat grid, and let the user choose again. No partial booking is created (Section 8).
+- Trip, booking, or passenger not found: show an information dialog and refresh the list.
+- File load or save failure: show an error dialog describing the problem; the application keeps running.
+- Unexpected exceptions: show a general error dialog and log the details instead of closing the application.
 
 ### 7.2 Java design patterns
 
@@ -189,8 +250,9 @@ The intended application flow is:
 
 ```mermaid
 flowchart TD
-    U[Passenger / Clerk / Operator] --> UI[Menu-driven Console Interface]
-    UI --> C[Application / Booking Controller]
+    U[Passenger / Clerk / Operator] --> UI[JavaFX GUI: Screens / FXML Views]
+    UI --> GC[GUI Controllers: Input Validation / Error Display]
+    GC --> C[Application / Booking Controller]
     C --> RM[Route and Bus Management]
     C --> TM[Trip and Schedule Management]
     C --> BM[Booking Management]
@@ -208,8 +270,8 @@ flowchart TD
 
 ### Architecture explanation
 
-1. The user interacts with the menu-driven console.
-2. The application layer validates input and invokes the relevant domain operations.
+1. The user interacts with the JavaFX graphical interface (screens, forms, tables, and the seat grid).
+2. The GUI controllers perform first-level input validation and pass requests to the application layer, which validates input and invokes the relevant domain operations.
 3. Bus, route, stop, trip, passenger, seat, and booking objects represent the system's data.
 4. Collections hold the main in-memory data.
 5. Booking logic checks seat availability and uses synchronization to prevent concurrent duplicate reservations.
@@ -293,10 +355,10 @@ The Bus Reservation Management System is designed to provide a structured way to
 - Makes cancellation and refund handling more consistent through configurable refund rules.
 - Keeps passenger booking records available for reference.
 - Supports file-based data persistence between application sessions.
-- Provides a foundation that can be extended with additional seat types, intermediate-stop bookings, and a graphical interface.
+- Provides a foundation that can be extended with additional seat types, intermediate-stop bookings, and further GUI enhancements.
 
 **Current project scope**
-The project brief defines a Java 17+ menu-driven console application using standard Java. A database server or web frontend is not part of the stated mandatory scope. Any future web, mobile, payment-gateway, or database integration should be presented as a possible extension, not as an already implemented feature.
+The project is planned as a Java 17+ GUI-based desktop application using JavaFX. A database server or web frontend is not part of the stated mandatory scope. Any future web, mobile, payment-gateway, or database integration should be presented as a possible extension, not as an already implemented feature.
 
 ## 15. References
 
