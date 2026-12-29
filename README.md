@@ -1,6 +1,6 @@
 
 # Bus Reservation Management System  Project P08 | Next Innovator
-=======
+==============
 # Bus Reservation Management System
 
 ### Project P08 | Next Innovator
@@ -11,7 +11,7 @@
 **Project number:** P08  
 **Team name:** Next Innovator  
 **Team ID:** aoop-p08-Next-Innovator   
-**Submission target:** `main` branch, source under `src/`, release tag `v1.0`
+**Submission target:** `main` branch, source under `src/`.
 
 ## 1. Project Overview
 
