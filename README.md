@@ -127,16 +127,7 @@ The project brief specifies standard Java only unless the instructor permits an 
 **Library note:** From Java 11 onward JavaFX is not bundled with the standard JDK; it is added as an OpenJFX dependency. The brief requires standard Java unless the instructor allows a library, so the team must confirm that JavaFX is permitted. If it is not, Java Swing (part of the JDK) is the fallback, with the same screens and behaviour described below.  
 **Implementation status:** At the time of writing, the repository contains documentation only and no Java source code. The GUI described in this section is the planned design, not a completed implementation. Update this section to match the code once it is written.
 
-#### 7.1.1 How the GUI communicates with the Java backend
-
-- The application is a single desktop program running in one JVM. There is no network layer, REST API, separate server, or database; the GUI calls the Java backend directly.
-- Each screen has a controller class. The controller reads values from the form controls and calls the application / booking controller (Section 10), which invokes the domain classes: buses, routes, stops, trips, seats, passengers, bookings, and the refund policy.
-- The backend returns domain objects (for example a trip's seat status or a passenger's bookings) or throws a custom exception. The GUI controller turns these into table rows, seat colours, dialogs, or inline messages.
-- Operations that may take time, such as loading or saving files, run in a background `javafx.concurrent.Task` so the window stays responsive. Results are applied to the screen on the JavaFX Application Thread.
-- The synchronized check-and-reserve operation in Section 8 remains the only authority for preventing double booking. The GUI may grey out booked seats, but a booking request is always validated again in the backend, and the seat view is refreshed if the request is rejected.
-- Saving and loading go through the backend's file persistence (Section 7.4). The GUI does not store data itself.
-
-#### 7.1.2 Screens and components
+#### 7.1.1 Screens and components
 
 | Screen | Purpose | Main GUI components |
 |---|---|---|
@@ -151,10 +142,19 @@ The project brief specifies standard Java only unless the instructor permits an 
 | Booking History | Show all bookings of a selected passenger. | Passenger search or selector, booking history table |
 | Cancellation and Refund Management | Cancel a booking and show the refund calculated by the configured refund policy. | Booking selector, hours-before-departure display, refund amount display, confirmation dialog |
 
+#### 7.1.2 How the GUI communicates with the Java backend
+
+- The application is a single desktop program running in one JVM. There is no network layer, REST API, separate server, or database; the GUI calls the Java backend directly.
+- Each screen has a controller class. The controller reads values from the form controls and calls the application / booking controller (Section 10), which invokes the domain classes: buses, routes, stops, trips, seats, passengers, bookings, and the refund policy.
+- The backend returns domain objects (for example a trip's seat status or a passenger's bookings) or throws a custom exception. The GUI controller turns these into table rows, seat colours, dialogs, or inline messages.
+- Operations that may take time, such as loading or saving files, run in a background `javafx.concurrent.Task` so the window stays responsive. Results are applied to the screen on the JavaFX Application Thread.
+- The synchronized check-and-reserve operation in Section 8 remains the only authority for preventing double booking. The GUI may grey out booked seats, but a booking request is always validated again in the backend, and the seat view is refreshed if the request is rejected.
+- Saving and loading go through the backend's file persistence (Section 7.4). The GUI does not store data itself.
+
 #### 7.1.3 Navigation
 
 - The first screen is Login / Registration. After a successful login the application opens a main window with the Dashboard.
-- The main window keeps a persistent navigation area (side or top menu) with one entry for each screen in Section 7.1.2. The selected screen is shown in the centre of the window, so the user can move between screens without closing any window.
+- The main window keeps a persistent navigation area (side or top menu) with one entry for each screen in Section 7.1.1. The selected screen is shown in the centre of the window, so the user can move between screens without closing any window.
 - Actions that need a decision, such as confirming a cancellation, open a modal dialog and return to the same screen afterwards.
 - Logout returns the user to the Login screen. Closing the window triggers the backend save so that data is persisted (Section 7.4).
 
